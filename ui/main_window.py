@@ -27,6 +27,16 @@ class MainWindow(tk.Tk):
         self.refresh_tasks()
 
     def create_widgets(self):
+        self._create_title_label()
+        main_frame = self._create_main_frame()
+        list_frame = self._create_list_frame(main_frame)
+        self._create_task_listbox(list_frame)
+        form_frame = self._create_form_frame(main_frame)
+        self._create_form_fields(form_frame)
+        btn_frame = self._create_btn_frame(form_frame)
+        self._create_buttons(btn_frame)
+
+    def _create_title_label(self):
         title_label = tk.Label(
             self,
             text="To-Do List",
@@ -36,9 +46,12 @@ class MainWindow(tk.Tk):
         )
         title_label.pack(pady=(20, 10))
 
+    def _create_main_frame(self):
         main_frame = tk.Frame(self, bg="#f5f6fa")
         main_frame.pack(fill=tk.BOTH, expand=True, padx=30, pady=10)
+        return main_frame
 
+    def _create_list_frame(self, main_frame):
         list_frame = tk.LabelFrame(
             main_frame,
             text="Tasks",
@@ -49,7 +62,9 @@ class MainWindow(tk.Tk):
             relief=tk.GROOVE,
         )
         list_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 15), pady=5)
+        return list_frame
 
+    def _create_task_listbox(self, list_frame):
         self.task_listbox = tk.Listbox(
             list_frame,
             width=35,
@@ -64,6 +79,7 @@ class MainWindow(tk.Tk):
         )
         self.task_listbox.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
 
+    def _create_form_frame(self, main_frame):
         form_frame = tk.LabelFrame(
             main_frame,
             text="Add / Edit Task",
@@ -74,7 +90,9 @@ class MainWindow(tk.Tk):
             relief=tk.GROOVE,
         )
         form_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(15, 0), pady=5)
+        return form_frame
 
+    def _create_form_fields(self, form_frame):
         lbl_title = tk.Label(
             form_frame, text="Title:", font=("Segoe UI", 11), bg="#dfe6e9", fg="#2d3436"
         )
@@ -107,9 +125,12 @@ class MainWindow(tk.Tk):
         )
         self.desc_entry.pack(padx=10, pady=2)
 
+    def _create_btn_frame(self, form_frame):
         btn_frame = tk.Frame(form_frame, bg="#dfe6e9")
         btn_frame.pack(pady=20)
+        return btn_frame
 
+    def _create_buttons(self, btn_frame):
         add_btn = tk.Button(
             btn_frame,
             text="Add Task",
