@@ -10,7 +10,7 @@ Classes:
 import tkinter as tk
 from tkinter import messagebox
 
-from controllers.task_controller import TaskController
+from src.controllers.task_controller import TaskController
 
 
 class MainWindow(tk.Tk):

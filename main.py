@@ -6,7 +6,7 @@ Entry point for the To-Do List application.
 Runs the Tkinter UI.
 """
 
-from ui.main_window import MainWindow
+from src.ui.main_window import MainWindow
 
 
 def main():

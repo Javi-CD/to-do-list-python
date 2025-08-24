@@ -13,7 +13,7 @@ Functions:
 import sqlite3
 from sqlite3 import Connection
 
-DB_NAME = "todo.db"
+DB_NAME = "data/todo.db"
 
 
 class DBManager:

@@ -7,8 +7,8 @@ Classes:
     - TaskController: Provides methods to add, update, delete, and retrieve tasks.
 """
 
-from database.db_manager import DBManager
-from models.task import Task
+from src.database.db_manager import DBManager
+from src.models.task import Task
 
 
 class TaskController:
