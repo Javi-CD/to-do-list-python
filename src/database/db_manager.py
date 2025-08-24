@@ -1,15 +1,3 @@
-"""
-database/db_manager.py
-
-Manages SQLite database connections and operations for the To-Do List app.
-
-Functions:
-    - create_connection: Establishes a connection to the SQLite database.
-    - initialize_db: Creates the tasks table if it does not exist.
-    - execute_query: Executes a query with optional parameters.
-    - fetch_all: Fetches all rows from a query.
-"""
-
 import sqlite3
 from sqlite3 import Connection
 

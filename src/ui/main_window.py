@@ -1,28 +1,19 @@
-"""
-ui/main_window.py
-
-Defines the main window UI for the To-Do List app using Tkinter.
-
-Classes:
-    - MainWindow: Main application window for displaying and managing tasks.
-"""
-
 import tkinter as tk
 from tkinter import messagebox
 
-from src.controllers.task_controller import TaskController
+from ..controllers.task_controller import TaskController
 
 
 class MainWindow(tk.Tk):
     """Main application window for the To-Do List app."""
 
-    def __init__(self):
+    def __init__(self, use_mysql=False):
         super().__init__()
         self.title("To-Do List")
         self.geometry("650x600")
         self.configure(bg="#f5f6fa")
-        # self.resizable(False, False)
-        self.controller = TaskController()
+        self.resizable(False, False)
+        self.controller = TaskController(use_mysql=use_mysql)
         self.create_widgets()
         self.refresh_tasks()
 
@@ -252,7 +243,7 @@ class MainWindow(tk.Tk):
         self.unmark_btn.grid(row=0, column=3, padx=10, pady=8, sticky="ew")
         self.edit_btn.grid(row=0, column=4, padx=10, pady=8, sticky="ew")
 
-        # Responsive stacking: if window width is too small, stack buttons vertically
+        # Responsive stacking
         def update_button_layout(event=None):
             width = btn_frame.winfo_width()
             if width < 400:
@@ -294,35 +285,44 @@ class MainWindow(tk.Tk):
 
     def unmark_completed(self):
         selection = self.task_listbox.curselection()
+
         if not selection:
             messagebox.showwarning("Selection Error", "No task selected.")
             return
+
         idx = selection[0]
         task = self.tasks[idx]
+
         if not task.completed:
             messagebox.showinfo(
                 "Not Completed", "This task is not marked as completed."
             )
             return
+
         self.controller.update_task(task.id, task.title, task.description, False)
         self.refresh_tasks()
         messagebox.showinfo("Task Unmarked", "The task has been unmarked as completed.")
 
     def edit_task(self):
         selection = self.task_listbox.curselection()
+
         if not selection:
             messagebox.showwarning("Selection Error", "No task selected.")
             return
+
         idx = selection[0]
         task = self.tasks[idx]
         title = self.title_entry.get().strip()
         desc = self.desc_entry.get().strip()
+
         # Avoid editing with placeholder text
         if title == "Enter task title..." or not title:
             messagebox.showwarning("Input Error", "Task title cannot be empty.")
             return
+
         if desc == "Enter description (optional)...":
             desc = ""
+
         self.controller.update_task(task.id, title, desc, task.completed)
         self.refresh_tasks()
         messagebox.showinfo("Task Edited", "The task has been updated successfully.")
@@ -330,10 +330,12 @@ class MainWindow(tk.Tk):
     def refresh_tasks(self):
         self.task_listbox.delete(0, tk.END)
         self.tasks = self.controller.get_tasks()
+
         for idx, task in enumerate(self.tasks):
             desc = f" - {task.description}" if task.description else ""
             display_text = f"{task.title}{desc}"
             self.task_listbox.insert(tk.END, display_text)
+
             if task.completed:
                 self.task_listbox.itemconfig(idx, {"bg": "#b2f7b2", "fg": "#388e3c"})
             else:
@@ -342,9 +344,11 @@ class MainWindow(tk.Tk):
     def add_task(self):
         title = self.title_entry.get().strip()
         desc = self.desc_entry.get().strip()
+
         if not title:
             messagebox.showwarning("Input Error", "Task title cannot be empty.")
             return
+
         self.controller.add_task(title, desc)
         self.refresh_tasks()
         self.title_entry.delete(0, tk.END)
@@ -353,9 +357,11 @@ class MainWindow(tk.Tk):
 
     def delete_task(self):
         selection = self.task_listbox.curselection()
+
         if not selection:
             messagebox.showwarning("Selection Error", "No task selected.")
             return
+
         idx = selection[0]
         task = self.tasks[idx]
         self.controller.delete_task(task.id)
@@ -364,16 +370,20 @@ class MainWindow(tk.Tk):
 
     def mark_completed(self):
         selection = self.task_listbox.curselection()
+
         if not selection:
             messagebox.showwarning("Selection Error", "No task selected.")
             return
+
         idx = selection[0]
         task = self.tasks[idx]
+
         if task.completed:
             messagebox.showinfo(
                 "Already Completed", "This task is already marked as completed."
             )
             return
+
         self.controller.update_task(task.id, task.title, task.description, True)
         self.refresh_tasks()
         messagebox.showinfo("Task Completed", "The task has been marked as completed.")

@@ -1,27 +1,38 @@
+<div align="center">
+
 # To-Do List Application
 
-A modular, well-structured Python To-Do List app using Tkinter for the UI and SQLite for persistent storage.
+<i>A modular, well-structured Python To-Do List app using Tkinter for the UI and SQLite/MySQL for persistent storage.</i>
+
+</div>
 
 ## Structure
 
-- `database/`: Database management (SQLite)
-- `models/`: Data models (Task)
-- `controllers/`: Business logic (CRUD operations)
-- `ui/`: User interface (Tkinter)
-- `main.py`: Entry point
+- _`database/`_: Database management (SQLite/MySQL)
+- _`models/`_: Data models (Task)
+- _`controllers/`_: Business logic (CRUD operations)
+- _`ui/`_: User interface (Tkinter)
+- _`main.py`_: Entry point
 
 ## Usage
 
 1. Run `main.py` to start the application:
+
    ```pwsh
+   # Using SQLite
    python main.py
+
+   # Using MySQL
+   python main.py --mysql
    ```
+
 2. Add, delete, and mark tasks as completed using the UI.
 
 ## Requirements
 
 - Python 3.8+
 - Tkinter (usually included)
+- mysql-connector >= 2.2.9
 
 ## Conventions
 
@@ -31,4 +42,4 @@ A modular, well-structured Python To-Do List app using Tkinter for the UI and SQ
 
 ## License
 
-MIT
+**MIT** License
