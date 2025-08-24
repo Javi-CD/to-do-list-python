@@ -169,7 +169,8 @@ class MainWindow(tk.Tk):
 
     def _create_btn_frame(self, form_frame):
         btn_frame = tk.Frame(form_frame, bg="#dfe6e9")
-        btn_frame.pack(pady=20)
+        btn_frame.pack(pady=20, fill=tk.X, expand=True)
+        btn_frame.grid_columnconfigure(0, weight=1)
         return btn_frame
 
     def _create_buttons(self, btn_frame):
@@ -187,8 +188,6 @@ class MainWindow(tk.Tk):
             bg="#00b894",
             activebackground="#00cec9",
         )
-        self.add_btn.grid(row=0, column=0, padx=10, pady=8)
-
         self.del_btn = tk.Button(
             btn_frame,
             text="Delete Task",
@@ -203,8 +202,6 @@ class MainWindow(tk.Tk):
             bg="#d63031",
             activebackground="#e17055",
         )
-        self.del_btn.grid(row=0, column=1, padx=10, pady=8)
-
         self.mark_btn = tk.Button(
             btn_frame,
             text="Mark Completed",
@@ -219,8 +216,6 @@ class MainWindow(tk.Tk):
             bg="#0984e3",
             activebackground="#74b9ff",
         )
-        self.mark_btn.grid(row=0, column=2, padx=10, pady=8)
-
         self.edit_btn = tk.Button(
             btn_frame,
             text="Edit Task",
@@ -235,17 +230,49 @@ class MainWindow(tk.Tk):
             bg="#fdcb6e",
             activebackground="#ffeaa7",
         )
-        self.edit_btn.grid(row=0, column=3, padx=10, pady=8)
 
-        # Add hover effect for buttons
+        # Place buttons in a single row by default
+        self.add_btn.grid(row=0, column=0, padx=10, pady=8, sticky="ew")
+        self.del_btn.grid(row=0, column=1, padx=10, pady=8, sticky="ew")
+        self.mark_btn.grid(row=0, column=2, padx=10, pady=8, sticky="ew")
+        self.edit_btn.grid(row=0, column=3, padx=10, pady=8, sticky="ew")
+
+        # Responsive stacking: if window width is too small, stack buttons vertically
+        def update_button_layout(event=None):
+            width = btn_frame.winfo_width()
+            if width < 350:
+                self.add_btn.grid_configure(row=0, column=0, sticky="ew")
+                self.del_btn.grid_configure(row=1, column=0, sticky="ew")
+                self.mark_btn.grid_configure(row=2, column=0, sticky="ew")
+                self.edit_btn.grid_configure(row=3, column=0, sticky="ew")
+            else:
+                self.add_btn.grid_configure(row=0, column=0, sticky="ew")
+                self.del_btn.grid_configure(row=0, column=1, sticky="ew")
+                self.mark_btn.grid_configure(row=0, column=2, sticky="ew")
+                self.edit_btn.grid_configure(row=0, column=3, sticky="ew")
+
+        btn_frame.bind("<Configure>", update_button_layout)
+
+        def make_on_enter(btn, hover):
+            def on_enter(event):
+                btn.config(bg=hover)
+
+            return on_enter
+
+        def make_on_leave(btn, color):
+            def on_leave(event):
+                btn.config(bg=color)
+
+            return on_leave
+
         for btn, color, hover in [
             (self.add_btn, "#00b894", "#00cec9"),
             (self.del_btn, "#d63031", "#e17055"),
             (self.mark_btn, "#0984e3", "#74b9ff"),
             (self.edit_btn, "#fdcb6e", "#ffeaa7"),
         ]:
-            btn.bind("<Enter>", lambda e, b=btn, h=hover: b.config(bg=h))
-            btn.bind("<Leave>", lambda e, b=btn, c=color: b.config(bg=c))
+            btn.bind("<Enter>", make_on_enter(btn, hover))
+            btn.bind("<Leave>", make_on_leave(btn, color))
 
     def edit_task(self):
         selection = self.task_listbox.curselection()
@@ -270,11 +297,13 @@ class MainWindow(tk.Tk):
         self.task_listbox.delete(0, tk.END)
         self.tasks = self.controller.get_tasks()
         for idx, task in enumerate(self.tasks):
-            status = "✓" if task.completed else "✗"
             desc = f" - {task.description}" if task.description else ""
-            self.task_listbox.insert(tk.END, f"{task.title}{desc} [{status}]")
+            display_text = f"{task.title}{desc}"
+            self.task_listbox.insert(tk.END, display_text)
             if task.completed:
-                self.task_listbox.itemconfig(idx, {"bg": "#b2f7b2"})  # light green
+                self.task_listbox.itemconfig(idx, {"bg": "#b2f7b2", "fg": "#388e3c"})
+            else:
+                self.task_listbox.itemconfig(idx, {"bg": "#ffffff", "fg": "#2d3436"})
 
     def add_task(self):
         title = self.title_entry.get().strip()
