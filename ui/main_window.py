@@ -19,9 +19,9 @@ class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("To-Do List")
-        self.geometry("850x550")
+        self.geometry("1000x600")
         self.configure(bg="#f5f6fa")
-        self.resizable(False, False)
+        # self.resizable(False, False)
         self.controller = TaskController()
         self.create_widgets()
         self.refresh_tasks()
@@ -173,7 +173,7 @@ class MainWindow(tk.Tk):
         return btn_frame
 
     def _create_buttons(self, btn_frame):
-        add_btn = tk.Button(
+        self.add_btn = tk.Button(
             btn_frame,
             text="Add Task",
             command=self.add_task,
@@ -187,9 +187,9 @@ class MainWindow(tk.Tk):
             bg="#00b894",
             activebackground="#00cec9",
         )
-        add_btn.grid(row=0, column=0, padx=10, pady=8)
+        self.add_btn.grid(row=0, column=0, padx=10, pady=8)
 
-        del_btn = tk.Button(
+        self.del_btn = tk.Button(
             btn_frame,
             text="Delete Task",
             command=self.delete_task,
@@ -203,9 +203,9 @@ class MainWindow(tk.Tk):
             bg="#d63031",
             activebackground="#e17055",
         )
-        del_btn.grid(row=0, column=1, padx=10, pady=8)
+        self.del_btn.grid(row=0, column=1, padx=10, pady=8)
 
-        mark_btn = tk.Button(
+        self.mark_btn = tk.Button(
             btn_frame,
             text="Mark Completed",
             command=self.mark_completed,
@@ -219,16 +219,52 @@ class MainWindow(tk.Tk):
             bg="#0984e3",
             activebackground="#74b9ff",
         )
-        mark_btn.grid(row=0, column=2, padx=10, pady=8)
+        self.mark_btn.grid(row=0, column=2, padx=10, pady=8)
+
+        self.edit_btn = tk.Button(
+            btn_frame,
+            text="Edit Task",
+            command=self.edit_task,
+            font=("Segoe UI", 11, "bold"),
+            fg="#ffffff",
+            activeforeground="#ffffff",
+            width=14,
+            bd=0,
+            cursor="hand2",
+            relief=tk.FLAT,
+            bg="#fdcb6e",
+            activebackground="#ffeaa7",
+        )
+        self.edit_btn.grid(row=0, column=3, padx=10, pady=8)
 
         # Add hover effect for buttons
         for btn, color, hover in [
-            (add_btn, "#00b894", "#00cec9"),
-            (del_btn, "#d63031", "#e17055"),
-            (mark_btn, "#0984e3", "#74b9ff"),
+            (self.add_btn, "#00b894", "#00cec9"),
+            (self.del_btn, "#d63031", "#e17055"),
+            (self.mark_btn, "#0984e3", "#74b9ff"),
+            (self.edit_btn, "#fdcb6e", "#ffeaa7"),
         ]:
             btn.bind("<Enter>", lambda e, b=btn, h=hover: b.config(bg=h))
             btn.bind("<Leave>", lambda e, b=btn, c=color: b.config(bg=c))
+
+    def edit_task(self):
+        selection = self.task_listbox.curselection()
+        if not selection:
+            messagebox.showwarning("Selection Error", "No task selected.")
+            return
+        idx = selection[0]
+        task = self.tasks[idx]
+        title = self.title_entry.get().strip()
+        desc = self.desc_entry.get().strip()
+        # Avoid editing with placeholder text
+        if title == "Enter task title..." or not title:
+            messagebox.showwarning("Input Error", "Task title cannot be empty.")
+            return
+        if desc == "Enter description (optional)...":
+            desc = ""
+        self.controller.update_task(task.id, title, desc, task.completed)
+        self.refresh_tasks()
+        messagebox.showinfo("Task Edited", "The task has been updated successfully.")
 
     def refresh_tasks(self):
         self.task_listbox.delete(0, tk.END)
