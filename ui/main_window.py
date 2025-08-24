@@ -19,7 +19,7 @@ class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("To-Do List")
-        self.geometry("1000x600")
+        self.geometry("650x600")
         self.configure(bg="#f5f6fa")
         # self.resizable(False, False)
         self.controller = TaskController()
@@ -216,6 +216,20 @@ class MainWindow(tk.Tk):
             bg="#0984e3",
             activebackground="#74b9ff",
         )
+        self.unmark_btn = tk.Button(
+            btn_frame,
+            text="Unmark Completed",
+            command=self.unmark_completed,
+            font=("Segoe UI", 11, "bold"),
+            fg="#ffffff",
+            activeforeground="#ffffff",
+            width=14,
+            bd=0,
+            cursor="hand2",
+            relief=tk.FLAT,
+            bg="#636e72",
+            activebackground="#b2bec3",
+        )
         self.edit_btn = tk.Button(
             btn_frame,
             text="Edit Task",
@@ -235,21 +249,24 @@ class MainWindow(tk.Tk):
         self.add_btn.grid(row=0, column=0, padx=10, pady=8, sticky="ew")
         self.del_btn.grid(row=0, column=1, padx=10, pady=8, sticky="ew")
         self.mark_btn.grid(row=0, column=2, padx=10, pady=8, sticky="ew")
-        self.edit_btn.grid(row=0, column=3, padx=10, pady=8, sticky="ew")
+        self.unmark_btn.grid(row=0, column=3, padx=10, pady=8, sticky="ew")
+        self.edit_btn.grid(row=0, column=4, padx=10, pady=8, sticky="ew")
 
         # Responsive stacking: if window width is too small, stack buttons vertically
         def update_button_layout(event=None):
             width = btn_frame.winfo_width()
-            if width < 350:
+            if width < 400:
                 self.add_btn.grid_configure(row=0, column=0, sticky="ew")
                 self.del_btn.grid_configure(row=1, column=0, sticky="ew")
                 self.mark_btn.grid_configure(row=2, column=0, sticky="ew")
-                self.edit_btn.grid_configure(row=3, column=0, sticky="ew")
+                self.unmark_btn.grid_configure(row=3, column=0, sticky="ew")
+                self.edit_btn.grid_configure(row=4, column=0, sticky="ew")
             else:
                 self.add_btn.grid_configure(row=0, column=0, sticky="ew")
                 self.del_btn.grid_configure(row=0, column=1, sticky="ew")
                 self.mark_btn.grid_configure(row=0, column=2, sticky="ew")
-                self.edit_btn.grid_configure(row=0, column=3, sticky="ew")
+                self.unmark_btn.grid_configure(row=0, column=3, sticky="ew")
+                self.edit_btn.grid_configure(row=0, column=4, sticky="ew")
 
         btn_frame.bind("<Configure>", update_button_layout)
 
@@ -269,10 +286,27 @@ class MainWindow(tk.Tk):
             (self.add_btn, "#00b894", "#00cec9"),
             (self.del_btn, "#d63031", "#e17055"),
             (self.mark_btn, "#0984e3", "#74b9ff"),
+            (self.unmark_btn, "#636e72", "#b2bec3"),
             (self.edit_btn, "#fdcb6e", "#ffeaa7"),
         ]:
             btn.bind("<Enter>", make_on_enter(btn, hover))
             btn.bind("<Leave>", make_on_leave(btn, color))
+
+    def unmark_completed(self):
+        selection = self.task_listbox.curselection()
+        if not selection:
+            messagebox.showwarning("Selection Error", "No task selected.")
+            return
+        idx = selection[0]
+        task = self.tasks[idx]
+        if not task.completed:
+            messagebox.showinfo(
+                "Not Completed", "This task is not marked as completed."
+            )
+            return
+        self.controller.update_task(task.id, task.title, task.description, False)
+        self.refresh_tasks()
+        messagebox.showinfo("Task Unmarked", "The task has been unmarked as completed.")
 
     def edit_task(self):
         selection = self.task_listbox.curselection()
