@@ -101,11 +101,25 @@ class MainWindow(tk.Tk):
             form_frame,
             width=30,
             font=("Segoe UI", 11),
-            bg="#ffffff",
-            fg="#2d3436",
-            bd=1,
+            bg="#f8fafc",
+            fg="#888888",
+            bd=0,
+            highlightthickness=2,
+            highlightbackground="#b2bec3",
+            highlightcolor="#00b894",
+            relief=tk.FLAT,
+            insertbackground="#00b894",
         )
-        self.title_entry.pack(padx=10, pady=2)
+        self.title_entry.pack(padx=10, pady=6, ipady=6)
+        self.title_entry.insert(0, "Enter task title...")
+        self.title_entry.bind(
+            "<FocusIn>",
+            lambda e: self._clear_placeholder(self.title_entry, "Enter task title..."),
+        )
+        self.title_entry.bind(
+            "<FocusOut>",
+            lambda e: self._add_placeholder(self.title_entry, "Enter task title..."),
+        )
 
         lbl_desc = tk.Label(
             form_frame,
@@ -119,11 +133,39 @@ class MainWindow(tk.Tk):
             form_frame,
             width=30,
             font=("Segoe UI", 11),
-            bg="#ffffff",
-            fg="#2d3436",
-            bd=1,
+            bg="#f8fafc",
+            fg="#888888",
+            bd=0,
+            highlightthickness=2,
+            highlightbackground="#b2bec3",
+            highlightcolor="#00b894",
+            relief=tk.FLAT,
+            insertbackground="#00b894",
         )
-        self.desc_entry.pack(padx=10, pady=2)
+        self.desc_entry.pack(padx=10, pady=6, ipady=6)
+        self.desc_entry.insert(0, "Enter description (optional)...")
+        self.desc_entry.bind(
+            "<FocusIn>",
+            lambda e: self._clear_placeholder(
+                self.desc_entry, "Enter description (optional)..."
+            ),
+        )
+        self.desc_entry.bind(
+            "<FocusOut>",
+            lambda e: self._add_placeholder(
+                self.desc_entry, "Enter description (optional)..."
+            ),
+        )
+
+    def _clear_placeholder(self, entry, placeholder):
+        if entry.get() == placeholder:
+            entry.delete(0, tk.END)
+            entry.config(fg="#222f3e")
+
+    def _add_placeholder(self, entry, placeholder):
+        if not entry.get():
+            entry.insert(0, placeholder)
+            entry.config(fg="#888888")
 
     def _create_btn_frame(self, form_frame):
         btn_frame = tk.Frame(form_frame, bg="#dfe6e9")
