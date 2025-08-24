@@ -1,0 +1,199 @@
+"""
+ui/main_window.py
+
+Defines the main window UI for the To-Do List app using Tkinter.
+
+Classes:
+    - MainWindow: Main application window for displaying and managing tasks.
+"""
+
+import tkinter as tk
+from tkinter import messagebox
+
+from controllers.task_controller import TaskController
+
+
+class MainWindow(tk.Tk):
+    """Main application window for the To-Do List app."""
+
+    def __init__(self):
+        super().__init__()
+        self.title("To-Do List")
+        self.geometry("800x500")
+        self.configure(bg="#f5f6fa")
+        self.resizable(False, False)
+        self.controller = TaskController()
+        self.create_widgets()
+        self.refresh_tasks()
+
+    def create_widgets(self):
+        title_label = tk.Label(
+            self,
+            text="To-Do List",
+            font=("Segoe UI", 22, "bold"),
+            bg="#f5f6fa",
+            fg="#2d3436",
+        )
+        title_label.pack(pady=(20, 10))
+
+        main_frame = tk.Frame(self, bg="#f5f6fa")
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=30, pady=10)
+
+        list_frame = tk.LabelFrame(
+            main_frame,
+            text="Tasks",
+            font=("Segoe UI", 12, "bold"),
+            bg="#dfe6e9",
+            fg="#636e72",
+            bd=2,
+            relief=tk.GROOVE,
+        )
+        list_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 15), pady=5)
+
+        self.task_listbox = tk.Listbox(
+            list_frame,
+            width=35,
+            height=18,
+            font=("Segoe UI", 11),
+            bg="#ffffff",
+            fg="#2d3436",
+            selectbackground="#00b894",
+            selectforeground="#ffffff",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.task_listbox.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+
+        form_frame = tk.LabelFrame(
+            main_frame,
+            text="Add / Edit Task",
+            font=("Segoe UI", 12, "bold"),
+            bg="#dfe6e9",
+            fg="#636e72",
+            bd=2,
+            relief=tk.GROOVE,
+        )
+        form_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(15, 0), pady=5)
+
+        lbl_title = tk.Label(
+            form_frame, text="Title:", font=("Segoe UI", 11), bg="#dfe6e9", fg="#2d3436"
+        )
+        lbl_title.pack(anchor="w", padx=10, pady=(15, 2))
+        self.title_entry = tk.Entry(
+            form_frame,
+            width=30,
+            font=("Segoe UI", 11),
+            bg="#ffffff",
+            fg="#2d3436",
+            bd=1,
+        )
+        self.title_entry.pack(padx=10, pady=2)
+
+        lbl_desc = tk.Label(
+            form_frame,
+            text="Description:",
+            font=("Segoe UI", 11),
+            bg="#dfe6e9",
+            fg="#2d3436",
+        )
+        lbl_desc.pack(anchor="w", padx=10, pady=(10, 2))
+        self.desc_entry = tk.Entry(
+            form_frame,
+            width=30,
+            font=("Segoe UI", 11),
+            bg="#ffffff",
+            fg="#2d3436",
+            bd=1,
+        )
+        self.desc_entry.pack(padx=10, pady=2)
+
+        btn_frame = tk.Frame(form_frame, bg="#dfe6e9")
+        btn_frame.pack(pady=20)
+
+        add_btn = tk.Button(
+            btn_frame,
+            text="Add Task",
+            command=self.add_task,
+            font=("Segoe UI", 10, "bold"),
+            bg="#00b894",
+            fg="#ffffff",
+            activebackground="#00cec9",
+            activeforeground="#ffffff",
+            width=12,
+            bd=0,
+            cursor="hand2",
+        )
+        add_btn.grid(row=0, column=0, padx=5)
+        del_btn = tk.Button(
+            btn_frame,
+            text="Delete Task",
+            command=self.delete_task,
+            font=("Segoe UI", 10, "bold"),
+            bg="#d63031",
+            fg="#ffffff",
+            activebackground="#e17055",
+            activeforeground="#ffffff",
+            width=12,
+            bd=0,
+            cursor="hand2",
+        )
+        del_btn.grid(row=0, column=1, padx=5)
+        mark_btn = tk.Button(
+            btn_frame,
+            text="Mark Completed",
+            command=self.mark_completed,
+            font=("Segoe UI", 10, "bold"),
+            bg="#0984e3",
+            fg="#ffffff",
+            activebackground="#74b9ff",
+            activeforeground="#ffffff",
+            width=12,
+            bd=0,
+            cursor="hand2",
+        )
+        mark_btn.grid(row=0, column=2, padx=5)
+
+    def refresh_tasks(self):
+        self.task_listbox.delete(0, tk.END)
+        self.tasks = self.controller.get_tasks()
+        for task in self.tasks:
+            status = "✓" if task.completed else "✗"
+            desc = f" - {task.description}" if task.description else ""
+            self.task_listbox.insert(
+                tk.END, f"{task.id}: {task.title}{desc} [{status}]"
+            )
+
+    def add_task(self):
+        title = self.title_entry.get().strip()
+        desc = self.desc_entry.get().strip()
+        if not title:
+            messagebox.showwarning("Input Error", "Task title cannot be empty.")
+            return
+        self.controller.add_task(title, desc)
+        self.refresh_tasks()
+        self.title_entry.delete(0, tk.END)
+        self.desc_entry.delete(0, tk.END)
+
+    def delete_task(self):
+        selection = self.task_listbox.curselection()
+        if not selection:
+            messagebox.showwarning("Selection Error", "No task selected.")
+            return
+        idx = selection[0]
+        task = self.tasks[idx]
+        self.controller.delete_task(task.id)
+        self.refresh_tasks()
+
+    def mark_completed(self):
+        selection = self.task_listbox.curselection()
+        if not selection:
+            messagebox.showwarning("Selection Error", "No task selected.")
+            return
+        idx = selection[0]
+        task = self.tasks[idx]
+        self.controller.update_task(task.id, task.title, task.description, True)
+        self.refresh_tasks()
+
+    def on_close(self):
+        self.controller.close()
+        self.destroy()
