@@ -19,7 +19,7 @@ class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("To-Do List")
-        self.geometry("800x500")
+        self.geometry("800x550")
         self.configure(bg="#f5f6fa")
         self.resizable(False, False)
         self.controller = TaskController()
@@ -156,12 +156,12 @@ class MainWindow(tk.Tk):
     def refresh_tasks(self):
         self.task_listbox.delete(0, tk.END)
         self.tasks = self.controller.get_tasks()
-        for task in self.tasks:
+        for idx, task in enumerate(self.tasks):
             status = "✓" if task.completed else "✗"
             desc = f" - {task.description}" if task.description else ""
-            self.task_listbox.insert(
-                tk.END, f"{task.id}: {task.title}{desc} [{status}]"
-            )
+            self.task_listbox.insert(tk.END, f"{task.title}{desc} [{status}]")
+            if task.completed:
+                self.task_listbox.itemconfig(idx, {"bg": "#b2f7b2"})  # light green
 
     def add_task(self):
         title = self.title_entry.get().strip()
@@ -173,6 +173,7 @@ class MainWindow(tk.Tk):
         self.refresh_tasks()
         self.title_entry.delete(0, tk.END)
         self.desc_entry.delete(0, tk.END)
+        messagebox.showinfo("Task Created", "The task has been created successfully.")
 
     def delete_task(self):
         selection = self.task_listbox.curselection()
@@ -183,6 +184,7 @@ class MainWindow(tk.Tk):
         task = self.tasks[idx]
         self.controller.delete_task(task.id)
         self.refresh_tasks()
+        messagebox.showinfo("Task Deleted", "The task has been deleted successfully.")
 
     def mark_completed(self):
         selection = self.task_listbox.curselection()
@@ -191,8 +193,14 @@ class MainWindow(tk.Tk):
             return
         idx = selection[0]
         task = self.tasks[idx]
+        if task.completed:
+            messagebox.showinfo(
+                "Already Completed", "This task is already marked as completed."
+            )
+            return
         self.controller.update_task(task.id, task.title, task.description, True)
         self.refresh_tasks()
+        messagebox.showinfo("Task Completed", "The task has been marked as completed.")
 
     def on_close(self):
         self.controller.close()
