@@ -19,7 +19,7 @@ class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("To-Do List")
-        self.geometry("800x550")
+        self.geometry("850x550")
         self.configure(bg="#f5f6fa")
         self.resizable(False, False)
         self.controller = TaskController()
@@ -177,44 +177,58 @@ class MainWindow(tk.Tk):
             btn_frame,
             text="Add Task",
             command=self.add_task,
-            font=("Segoe UI", 10, "bold"),
-            bg="#00b894",
+            font=("Segoe UI", 11, "bold"),
             fg="#ffffff",
-            activebackground="#00cec9",
             activeforeground="#ffffff",
-            width=12,
+            width=14,
             bd=0,
             cursor="hand2",
+            relief=tk.FLAT,
+            bg="#00b894",
+            activebackground="#00cec9",
         )
-        add_btn.grid(row=0, column=0, padx=5)
+        add_btn.grid(row=0, column=0, padx=10, pady=8)
+
         del_btn = tk.Button(
             btn_frame,
             text="Delete Task",
             command=self.delete_task,
-            font=("Segoe UI", 10, "bold"),
-            bg="#d63031",
+            font=("Segoe UI", 11, "bold"),
             fg="#ffffff",
-            activebackground="#e17055",
             activeforeground="#ffffff",
-            width=12,
+            width=14,
             bd=0,
             cursor="hand2",
+            relief=tk.FLAT,
+            bg="#d63031",
+            activebackground="#e17055",
         )
-        del_btn.grid(row=0, column=1, padx=5)
+        del_btn.grid(row=0, column=1, padx=10, pady=8)
+
         mark_btn = tk.Button(
             btn_frame,
             text="Mark Completed",
             command=self.mark_completed,
-            font=("Segoe UI", 10, "bold"),
-            bg="#0984e3",
+            font=("Segoe UI", 11, "bold"),
             fg="#ffffff",
-            activebackground="#74b9ff",
             activeforeground="#ffffff",
-            width=12,
+            width=14,
             bd=0,
             cursor="hand2",
+            relief=tk.FLAT,
+            bg="#0984e3",
+            activebackground="#74b9ff",
         )
-        mark_btn.grid(row=0, column=2, padx=5)
+        mark_btn.grid(row=0, column=2, padx=10, pady=8)
+
+        # Add hover effect for buttons
+        for btn, color, hover in [
+            (add_btn, "#00b894", "#00cec9"),
+            (del_btn, "#d63031", "#e17055"),
+            (mark_btn, "#0984e3", "#74b9ff"),
+        ]:
+            btn.bind("<Enter>", lambda e, b=btn, h=hover: b.config(bg=h))
+            btn.bind("<Leave>", lambda e, b=btn, c=color: b.config(bg=c))
 
     def refresh_tasks(self):
         self.task_listbox.delete(0, tk.END)
