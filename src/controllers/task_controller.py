@@ -13,7 +13,16 @@ class TaskController:
         else:
             self.db = DBManager()
 
-    def add_task(self, title: str, description: str = "") -> int:
+    def add_task(self, title: str, description: str = "") -> int | None:
+        """Adds a new task to the database.
+
+        Args:
+            title (str): The title of the task.
+            description (str, optional): The description of the task. Defaults to "".
+
+        Returns:
+            int: The ID of the newly created task.
+        """
         if (
             hasattr(self.db, "__class__")
             and self.db.__class__.__name__ == "MySQLManager"
@@ -30,7 +39,12 @@ class TaskController:
             cur = self.db.execute_query(query, (title, description))
             return cur.lastrowid
 
-    def get_tasks(self) -> list:
+    def get_tasks(self) -> list[Task]:
+        """Fetches all tasks from the database.
+
+        Returns:
+            list[Task]: A list of Task objects.
+        """
         if (
             hasattr(self.db, "__class__")
             and self.db.__class__.__name__ == "MySQLManager"
@@ -51,6 +65,14 @@ class TaskController:
             ]
 
     def update_task(self, id_: int, title: str, description: str, completed: bool):
+        """Updates an existing task in the database.
+
+        Args:
+            id_ (int): The ID of the task to update.
+            title (str): The new title of the task.
+            description (str): The new description of the task.
+            completed (bool): The new completion status of the task.
+        """
         if (
             hasattr(self.db, "__class__")
             and self.db.__class__.__name__ == "MySQLManager"
@@ -65,6 +87,11 @@ class TaskController:
             self.db.execute_query(query, (title, description, int(completed), id_))
 
     def delete_task(self, id_: int):
+        """Deletes a task from the database.
+
+        Args:
+            id_ (int): The ID of the task to delete.
+        """
         if (
             hasattr(self.db, "__class__")
             and self.db.__class__.__name__ == "MySQLManager"
@@ -78,5 +105,6 @@ class TaskController:
             query = "DELETE FROM tasks WHERE id = ?"
             self.db.execute_query(query, (id_,))
 
-    def close(self):
+    def close(self) -> None:
+        """Closes the database connection."""
         self.db.close()

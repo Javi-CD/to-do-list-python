@@ -1,5 +1,4 @@
 import mysql.connector
-from mysql.connector import MySQLConnection
 
 
 class MySQLManager:
@@ -13,7 +12,7 @@ class MySQLManager:
         self.conn = self.create_connection()
         self.initialize_db()
 
-    def create_connection(self) -> MySQLConnection:
+    def create_connection(self):
         """Creates a database connection to the MySQL database."""
         return mysql.connector.connect(
             host=self.host,
@@ -38,14 +37,27 @@ class MySQLManager:
         cursor.close()
 
     def execute_query(self, query: str, params: tuple = ()):
-        """Executes a query with optional parameters."""
+        """Executes a query with optional parameters.
+
+        Args:
+            query (str): The SQL query to execute.
+            params (tuple, optional): The parameters to include in the query. Defaults to ().
+        """
         cursor = self.conn.cursor()
         cursor.execute(query, params)
         self.conn.commit()
         cursor.close()
 
-    def fetch_all(self, query: str, params: tuple = ()):
-        """Fetches all rows from a query."""
+    def fetch_all(self, query: str, params: tuple = ()) -> list[tuple]:
+        """Fetches all rows from a query.
+
+        Args:
+            query (str): The SQL query to execute.
+            params (tuple, optional): The parameters to include in the query. Defaults to ().
+
+        Returns:
+            list[tuple]: A list of rows returned by the query.
+        """
         cursor = self.conn.cursor()
         cursor.execute(query, params)
         results = cursor.fetchall()

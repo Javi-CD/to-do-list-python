@@ -20,4 +20,9 @@ class Task:
         self.completed = completed
 
     def __repr__(self):
+        """Represents the Task object as a string.
+
+        Returns:
+            str: A string representation of the Task object.
+        """
         return f"Task(id={self.id}, title='{self.title}', description='{self.description}', completed={self.completed})"

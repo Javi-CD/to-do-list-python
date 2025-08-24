@@ -13,10 +13,14 @@ class DBManager:
         self.initialize_db()
 
     def create_connection(self) -> Connection:
-        """Creates a database connection to the SQLite database."""
+        """Creates a database connection to the SQLite database.
+
+        Returns:
+            Connection: The database connection object.
+        """
         return sqlite3.connect(self.db_name)
 
-    def initialize_db(self):
+    def initialize_db(self) -> None:
         """Initializes the database and creates the tasks table if it does not exist."""
         query = (
             "CREATE TABLE IF NOT EXISTS tasks ("
@@ -29,19 +33,35 @@ class DBManager:
         self.conn.execute(query)
         self.conn.commit()
 
-    def execute_query(self, query: str, params: tuple = ()):
-        """Executes a query with optional parameters."""
+    def execute_query(self, query: str, params: tuple = ()) -> sqlite3.Cursor:
+        """Executes a query with optional parameters.
+
+        Args:
+            query (str): The SQL query to execute.
+            params (tuple, optional): The parameters to include in the query. Defaults to ().
+
+        Returns:
+            sqlite3.Cursor: The cursor object after executing the query.
+        """
         cur = self.conn.cursor()
         cur.execute(query, params)
         self.conn.commit()
         return cur
 
-    def fetch_all(self, query: str, params: tuple = ()):
-        """Fetches all rows from a query."""
+    def fetch_all(self, query: str, params: tuple = ()) -> list[tuple]:
+        """Fetches all rows from a query.
+
+        Args:
+            query (str): The SQL query to execute.
+            params (tuple, optional): The parameters to include in the query. Defaults to ().
+
+        Returns:
+            list[tuple]: A list of rows returned by the query.
+        """
         cur = self.conn.cursor()
         cur.execute(query, params)
         return cur.fetchall()
 
-    def close(self):
+    def close(self) -> None:
         """Closes the database connection."""
         self.conn.close()
