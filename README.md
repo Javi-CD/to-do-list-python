@@ -6,6 +6,8 @@
 
 </div>
 
+---
+
 ## Structure
 
 - _`database/`_: Database management (SQLite/MySQL)
@@ -14,19 +16,31 @@
 - _`ui/`_: User interface (Tkinter)
 - _`main.py`_: Entry point
 
+---
+
 ## Usage
 
-1. Run `main.py` to start the application:
+Run `main.py` to start the application:
 
-   ```pwsh
-   # Using SQLite
-   python main.py
+```pwsh
+# Using SQLite
+python main.py
 
-   # Using MySQL
-   python main.py --mysql
-   ```
+# Using MySQL
+python main.py --mysql
+```
 
-2. Add, delete, and mark tasks as completed using the UI.
+---
+
+## Features
+
+- [x] Add tasks
+- [x] Edit tasks
+- [x] Delete tasks
+- [x] Mark as completed task
+- [x] Unmark as completed task
+
+---
 
 ## Requirements
 
@@ -34,11 +48,15 @@
 - Tkinter (usually included)
 - mysql-connector >= 2.2.9
 
+---
+
 ## Conventions
 
 - Google style docstrings
 - Pythonic code and naming
 - Modular structure
+
+---
 
 ## License
 
